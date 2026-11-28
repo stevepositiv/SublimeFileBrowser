@@ -274,6 +274,7 @@ class dired_toggle_auto_refresh(TextCommand):
 
 
 # FILTER ############################################################
+LAST_FILTER_TEXT = ''
 
 class dired_fuzzy_search(TextCommand, DiredBaseCommand):
     def is_enabled(self):
@@ -299,6 +300,7 @@ class dired_fuzzy_search(TextCommand, DiredBaseCommand):
         input_debounce_ms = 200  # Pause after typing before searching subfolders
 
         def apply_filter(text: str, *, select_first_match: bool):
+            print(f"apply_filter with '{text}'")
             if text:
                 self.view.settings().set('dired_filter', text.strip())
             else:
@@ -309,6 +311,7 @@ class dired_fuzzy_search(TextCommand, DiredBaseCommand):
 
         def on_done(text: str):
             nonlocal input_counter
+            print(f"on_done with '{text}'")
             input_counter += 1
             snapshot.release()
             filter_snapshots.pop(vid, None)
@@ -318,8 +321,23 @@ class dired_fuzzy_search(TextCommand, DiredBaseCommand):
 
         def on_change(text: str):
             nonlocal auto_expand_trigger, input_counter
+            global LAST_FILTER_TEXT
+
+            print(f"LAST_FILTER_TEXT '{LAST_FILTER_TEXT}'")
+            print(f"NOW TEXT         '{text}'")
+
+            if LAST_FILTER_TEXT != '' and LAST_FILTER_TEXT == text:
+                print("on_change stop")
+                return
+            else:
+                print("on_change continue")
+                LAST_FILTER_TEXT = text
+
+
             input_counter += 1
 
+            # NOTE: this means typing e.g. 'subl' and then space ' ' the text will become
+            # 'subl ' an nothing will happen. what does it mean for behaviour? is it inteded?
             text = text.strip()
 
             # If the current term still starts with the trigger that caused
@@ -354,11 +372,14 @@ class dired_fuzzy_search(TextCommand, DiredBaseCommand):
             nonlocal auto_expand_trigger
             snapshot.depth = 3
             auto_expand_trigger = text
+            print(f"search_subfolders with '{text}'")
             apply_filter(text, select_first_match=True)
             sublime.status_message('')
 
         def on_cancel():
             nonlocal input_counter
+
+            print(f"on_cancel")
             input_counter += 1
             snapshot.release()
             filter_snapshots.pop(vid, None)

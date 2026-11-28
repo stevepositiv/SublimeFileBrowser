@@ -254,6 +254,8 @@ class dired_refresh(TextCommand, DiredBaseCommand):
         """
         # after restart ST, callback seems to disappear, so reset callback on each refresh
         # for more reliability
+
+        print("dired_refresh")
         self.view.settings().clear_on_change('color_scheme')
         self.view.settings().add_on_change('color_scheme', lambda: set_proper_scheme(self.view))
 
