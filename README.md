@@ -516,6 +516,49 @@ alone. Don't edit generated files. The Jump List uses your active
 scheme directly. To give it a different scheme, set `color_scheme` in
 `Packages/User/dired_jumplist.sublime-settings`. The help panel keeps its bundled scheme.
 
+
+#### [DRAFT] Colors based on hidden column
+
+Items also carry scopes for their flags, independent of `dired_show_stats`:
+- `dired.fileattr.hidden`: items hidden by the platform.
+- `dired.fileattr.system`: the Windows "system" attribute. Items with both
+  ("superhidden") get both scopes.
+- `dired.excluded`: items matching `dired_hidden_files_patterns` or
+  `folder_exclude_patterns`, visible while hidden files are shown.
+- `dired.link`: symlinks (all platforms) and junctions (Windows). Hard links
+  are not marked.
+
+These scopes cover the item line except for the indent and come *before* the
+name scopes, so a rule needs to name the part it colors to win over broad
+rules like `string`. Combinations are plain selectors:
+
+```jsonc
+// hidden names
+{ "scope": "dired.fileattr.hidden string.name", ... },
+// "system" but not "hidden"
+{ "scope": "dired.fileattr.system string.name - dired.fileattr.hidden", ... },
+```
+
+`string.name` also covers the stats columns. If your color scheme has its own
+`string.name.*` rules, you may need longer selectors, e.g.
+`dired.fileattr.hidden string.name.file.extension.dired`.
+
+`dired.hidden-color-scheme.example.json` in this package has complete
+examples for Mariana.
+
+Item lines contain invisible characters that encode these flags and the
+column layout. They are only invisible because dired views set
+`"draw_unicode_white_space": "none"`; don't override that setting for dired
+views.
+
+#### [DRAFT] Hidden Files
+Note: Items the platform itself hides are considered hidden too, like in its file manager:
+names starting with a dot on Linux and macOS (plus the `UF_HIDDEN` flag on macOS), and the
+filesystem attributes "hidden" and/or "system" on Windows. On Windows, dot-names are only hidden
+via a pattern such as `".*"`.
+That's a deviation from Sublime where the exclude patterns are strictly path operations.
+
+
 #### Customizing UI Elements
 If you don't like `⠤` symbol and want to hide it (then you should use keyboard binding `backspace`
 to go to parent directory) you can do it in your user settings file (`Preferences` →

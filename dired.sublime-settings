@@ -23,6 +23,11 @@
   // Additional file and directory name patterns (Python fnmatch), e.g. [".*", "*.pyc"].
   // Sublime's folder_exclude_patterns and file_exclude_patterns from Preferences
   // and the project folder apply separately when hidden items are off.
+
+  // [DRAFT] Also note, that what the platform itself considers hidden is always
+  // hidden: names starting with a dot on Linux and macOS (plus UF_HIDDEN on
+  // macOS), the file-system hidden attribute on Windows.
+
   "dired_hidden_files_patterns": [],
 
   // Show full file stats (size, last modified date) by default
