@@ -21,6 +21,19 @@ Written with stand-ins, `|` for COL and `,` for SEG:
 | INVISIBLE SEPARATOR   | `U+2063`   | `COLUMN_SEP` (COL)  | starts an aligned stats column    |
 | ZERO WIDTH JOINER     | `U+200D`   | `BIT_ON`            | a set bit in the flags segment    |
 | ZERO WIDTH NON-JOINER | `U+200C`   | `BIT_OFF`           | an unset bit in the flags segment |
+| WORD JOINER           | `U+2060`   |                     | spare, `BIT_OFF` for debugging    |
+| FUNCTION APPLICATION  | `U+2061`   |                     | spare                             |
+| INVISIBLE TIMES       | `U+2062`   |                     | spare                             |
+| INVISIBLE PLUS        | `U+2064`   |                     | spare, `BIT_ON` for debugging     |
+
+**Debugging the bits:** with `"draw_unicode_white_space": "all"`, Sublime
+draws markers for `U+200B`, `U+200C` and `U+2063`, but not for `U+200D`, so
+set bits stay invisible.  To see every bit, temporarily use `U+2064` for
+`BIT_ON` and `U+2060` for `BIT_OFF`: in `common.py` (`BIT_ON`, `BIT_OFF`,
+`RX_ITEM_PREFIX`) and in `dired.sublime-syntax` (`on`, `off`).  To read the
+characters of the current line without changing anything, run in the console:
+`[hex(ord(c)) for c in view.substr(view.line(view.sel()[0].a))]`
+
 
 - The item column always has five segments (`ITEM_SEGS`), the note can be
   empty.  Header and parent (`⠤`) lines are plain text.

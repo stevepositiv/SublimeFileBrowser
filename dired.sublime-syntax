@@ -18,6 +18,8 @@ scope: text.dired
 variables:
   col: '\x{2063}'                       # COLUMN_SEP
   seg: '\x{200B}'                       # SEGMENT_SEP
+  # For debugging, `on` \x{2064} and `off` \x{2060} are drawn as markers, unlike
+  # \x{200D}; change them together with BIT_ON/BIT_OFF and RX_ITEM_PREFIX in common.py.
   on:  '\x{200D}'                       # BIT_ON
   off: '\x{200C}'                       # BIT_OFF
   bit: '[{{on}}{{off}}]'                # Any Bit

@@ -44,6 +44,10 @@ COLUMN_SEP      = chr(0x2063)   # INVISIBLE SEPARATOR
 SEGMENT_SEP     = chr(0x200B)   # ZERO WIDTH SPACE
 BIT_ON          = chr(0x200D)   # ZERO WIDTH JOINER
 BIT_OFF         = chr(0x200C)   # ZERO WIDTH NON-JOINER
+# For debugging: Sublime doesn't draw a marker for U+200D, even with
+# "draw_unicode_white_space": "all".  To see every bit, temporarily use
+# BIT_ON = chr(0x2064) (INVISIBLE PLUS) and BIT_OFF = chr(0x2060) (WORD JOINER),
+# and change RX_ITEM_PREFIX below and `on`/`off` in dired.sublime-syntax with them.
 ITEM_SEGS       = 5             # indent, flags, icon, name, note
 FLAG_WIDTH      = 8             # Number of Bits/Characters in the Flags Segment
 
