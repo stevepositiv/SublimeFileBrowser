@@ -8,15 +8,18 @@ SCHEME_SAMPLE = re.compile(r'(?<![\w.-])(?:scope\(([^()]*)\)|background\(\))')
 
 
 def listing_rules(palette, gutter, layers, punctuation_base='text punctuation', *,
-                  name_inks=None, scope_foreground=None, scheme_styles_region=None):
+                  name_inks=None, scope_foreground=None, scheme_styles_region=None,
+                  scheme_styles_flag=None):
     paper, ink = palette['background'], palette['foreground']
     light = brightness(paper) > brightness(ink)
     green, blue = palette['greenish'], palette['bluish']
     surface = adjacent_background(paper)
     rules = []
 
-    def rule(role, selector, foreground, region_background=None, font_style=None):
-        style = {'foreground': foreground}
+    def rule(role, selector, foreground=None, region_background=None, font_style=None):
+        style = {}
+        if foreground is not None:  # e.g. links only set a font style
+            style['foreground'] = foreground
         if region_background is not None:
             style['background'] = region_background
         if font_style is not None:
@@ -24,7 +27,7 @@ def listing_rules(palette, gutter, layers, punctuation_base='text punctuation', 
         style.update(style_overrides(role, layers, paper, scope_foreground,
                                      region=region_background is not None))
         rules.append({'name': 'FileBrowser: ' + role, 'scope': selector, **style})
-        return style['foreground']
+        return style.get('foreground')
 
     def region(role, scope, foreground, background):
         # Sublime merges properties, so a less specific background would still
@@ -47,6 +50,43 @@ def listing_rules(palette, gutter, layers, punctuation_base='text punctuation', 
         rule(kind + '_stats', stats, mix(entry, paper, strength))
         region('marked', 'dired.marked.' + kind, paper, entry)
         region('cut', 'dired.cut.' + kind, mix(entry, paper, 70), surface)
+
+    # Flags from the hidden column. Where they overlap, the later role wins, so
+    # each name shows one of them: system > hidden > excluded.
+    # Blending toward a light background loses contrast faster, so keep more ink.
+    # System shifts each name to its cool neighbor: green to cyan, blue to purple.
+    # Purple would cancel green out to grey.
+    system_hues = {'file': palette['cyanish'], 'directory': palette['purplish']}
+    flags = [
+        ('excluded', 'dired.excluded', lambda kind: mix(ink, paper, 55 if light else 45)),
+        ('hidden', 'dired.fileattr.hidden',
+         lambda kind: mix(names[kind], paper, 80 if light else 65)),
+        ('system', 'dired.fileattr.system',
+         lambda kind: mix(system_hues[kind], names[kind], 60)),
+    ]
+    # The extension is nested in the name. Rules on its own scope, even a plain
+    # "string", outrank ones on the name, so it needs a selector of its own.
+    # Stats keep their dimmed name color.
+    flag_targets = {
+        'file': ('string.name.file.dired', 'string.name.file.extension.dired'),
+        'directory': ('string.name.directory.dired',),
+    }
+    for i, (role, flag, color) in enumerate(flags):
+        # A scheme that styles the flag itself keeps its rule.
+        if scheme_styles_flag and scheme_styles_flag(flag):
+            continue
+        # Not fallback(): a flag must beat the name color, even the scheme's own.
+        outranked = ''.join(' - ' + higher for _, higher, _ in flags[i + 1:])
+        for kind, targets in flag_targets.items():
+            selector = ', '.join('text.dired {} {}{}'.format(flag, target, outranked)
+                                 for target in targets)
+            rule(role, selector, color(kind))
+
+    # Links combine with any of the above, so only set the font style.
+    if not (scheme_styles_flag and scheme_styles_flag('dired.link')):
+        rule('link', ', '.join('text.dired dired.link ' + target
+                               for targets in flag_targets.values() for target in targets),
+             font_style='italic')
 
     folder = names['directory']
     symbols = map(punctuation, ('directory.symbol', 'file.symbol', 'directory.slash'))
